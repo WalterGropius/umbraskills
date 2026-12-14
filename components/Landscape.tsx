@@ -1,13 +1,14 @@
 import { useId } from "react";
 import type { Scene } from "@/lib/content";
 
-// Původní vektorové „fotky“ krajiny za soumraku: vrstvy hřebenů, nízké zlaté slunce,
-// drobné siluety. Deterministické (seed), takže se server a klient vždy shodnou.
+// Původní vektorové „fotky“ krajiny za soumraku: vrstvy hřebenů, nízké slunce jako
+// zlatý prstenec (zatmění — „umbra“), drobné siluety. Deterministické (seed), takže
+// se server a klient vždy shodnou.
 
 const W = 800;
 const H = 400;
 
-function rng(seed: number) {
+export function rng(seed: number) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -18,30 +19,48 @@ function rng(seed: number) {
   };
 }
 
-/** Jagged ridge line from x=0 to x=W, closed to the bottom. `bumps` force local peaks. */
-function ridge(seed: number, base: number, amp: number, step: number, bumps: [number, number][] = []) {
+/**
+ * Jagged ridge line from x=0 to x=w, closed to the bottom. `bumps` force local peaks
+ * ([x, height, radius?]); each bump gets an exact vertex at its centre so a figure can
+ * stand on it.
+ */
+export function ridge(
+  seed: number,
+  base: number,
+  amp: number,
+  step: number,
+  bumps: [number, number, number?][] = [],
+  w = W,
+  h = H,
+  bumpR = 140
+) {
   const r = rng(seed);
-  const pts: [number, number][] = [];
-  for (let x = -20; x <= W + 20; x += step * (0.6 + r() * 0.8)) {
-    let y = base - r() * amp;
-    for (const [bx, bh] of bumps) {
+  const lift = (x: number) => {
+    let b = 0;
+    for (const [bx, bh, br = bumpR] of bumps) {
       const d = Math.abs(x - bx);
-      if (d < 140) y -= bh * Math.pow(1 - d / 140, 1.6);
+      if (d < br) b += bh * Math.pow(1 - d / br, 1.6);
     }
-    pts.push([x, y]);
+    return b;
+  };
+  const pts: [number, number][] = [];
+  for (let x = -20; x <= w + 20; x += step * (0.6 + r() * 0.8)) {
+    pts.push([x, base - r() * amp - lift(x)]);
   }
-  return `M-20,${H} ` + pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ") + ` L${W + 20},${H} Z`;
+  for (const [bx] of bumps) pts.push([bx, base - amp * 0.5 - lift(bx)]);
+  pts.sort((a, b) => a[0] - b[0]);
+  return `M-20,${h} ` + pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ") + ` L${w + 20},${h} Z`;
 }
 
-function ridgeY(path: string, x: number) {
-  // nejbližší bod hřebene k x (pro posazení postavy na vrchol)
+/** Výška hřebene v bodě nejbližším k x (pro posazení postavy na vrchol). */
+export function ridgeY(path: string, x: number) {
   const pts = [...path.matchAll(/L(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
   let best = pts[0];
   for (const p of pts) if (Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p;
   return best[1];
 }
 
-const Person = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
+export const Person = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <circle cx="0" cy="-35" r="3.6" />
     <path d="M-4.6,-30.5 Q0,-32.5 4.6,-30.5 L5.6,-15 L3.4,-14.5 L3,0 L0.9,0 L0,-12.5 L-0.9,0 L-3,0 L-3.4,-14.5 L-5.6,-15 Z" />
@@ -78,6 +97,8 @@ const cfg: Record<Scene, Cfg> = {
   dawn: { sunX: 300, sunY: 246, seed: 71, water: false },
 };
 
+const INK = "#060504";
+
 export default function Landscape({
   scene,
   className,
@@ -96,12 +117,20 @@ export default function Landscape({
 
   // popředí: u „vrcholových“ scén skála se špičkou, na kterou se posadí postava
   const peakX = scene === "summit" ? 560 : scene === "pair" ? 560 : scene === "peak-group" ? 430 : 600;
-  const nearBumps: [number, number][] =
+  const nearBumps: [number, number, number?][] =
     scene === "summit" || scene === "pair" || scene === "peak-group" ? [[peakX, 120]] : [];
   const near = c.water
     ? ridge(c.seed + 2, H + 40, 10, 60)
     : ridge(c.seed + 2, H - 30, 26, 40, nearBumps);
   const topY = ridgeY(near, peakX) + 2;
+
+  const star = rng(c.seed * 13 + 5);
+  const stars = Array.from({ length: 46 }, () => ({
+    x: star() * W,
+    y: 48 + star() * star() * 150,
+    r: 0.35 + star() * 0.75,
+    o: 0.25 + star() * 0.6,
+  }));
 
   return (
     <svg
@@ -114,50 +143,72 @@ export default function Landscape({
     >
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#14110f" />
-          <stop offset=".42" stopColor="#4a3424" />
-          <stop offset=".66" stopColor="#b9773d" />
-          <stop offset=".74" stopColor="#f0c27f" />
+          <stop offset="0" stopColor="#050403" />
+          <stop offset=".36" stopColor="#120c08" />
+          <stop offset=".58" stopColor="#2e1d11" />
+          <stop offset=".72" stopColor="#6a4425" />
+          <stop offset=".8" stopColor="#9b6a39" />
         </linearGradient>
-        <radialGradient id={`${id}-sun`} cx={c.sunX / W} cy={c.sunY / H} r=".55">
-          <stop offset="0" stopColor="#fff4d8" stopOpacity="1" />
-          <stop offset=".05" stopColor="#ffd894" stopOpacity=".95" />
-          <stop offset=".22" stopColor="#e9a456" stopOpacity=".45" />
-          <stop offset=".6" stopColor="#7a4a24" stopOpacity="0" />
+        <radialGradient id={`${id}-sun`} cx={c.sunX / W} cy={c.sunY / H} r=".52">
+          <stop offset="0" stopColor="#fff1d0" stopOpacity=".95" />
+          <stop offset=".06" stopColor="#ffd58e" stopOpacity=".8" />
+          <stop offset=".2" stopColor="#e39a4c" stopOpacity=".42" />
+          <stop offset=".45" stopColor="#8a5226" stopOpacity=".16" />
+          <stop offset=".75" stopColor="#5a3418" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${id}-corona`}>
+          <stop offset=".4" stopColor="#fff6e0" stopOpacity="0" />
+          <stop offset=".46" stopColor="#fff6e0" stopOpacity=".95" />
+          <stop offset=".6" stopColor="#ffd58e" stopOpacity=".5" />
+          <stop offset="1" stopColor="#e39a4c" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${id}-moon`} cx=".38" cy=".32" r=".8">
+          <stop offset="0" stopColor="#2a1f16" />
+          <stop offset="1" stopColor="#060504" />
         </radialGradient>
         <linearGradient id={`${id}-water`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#c98a49" />
-          <stop offset=".35" stopColor="#4b3426" />
-          <stop offset="1" stopColor="#120f0d" />
+          <stop offset="0" stopColor="#a8703a" />
+          <stop offset=".3" stopColor="#3a2718" />
+          <stop offset="1" stopColor="#070605" />
         </linearGradient>
         <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff1cf" />
           <stop offset=".5" stopColor="#d9a35c" />
-          <stop offset="1" stopColor="#7c5126" stopOpacity=".2" />
+          <stop offset="1" stopColor="#7c5126" stopOpacity=".15" />
         </linearGradient>
         <linearGradient id={`${id}-petal`} x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="#7d4f24" />
           <stop offset="1" stopColor="#ffe2a8" />
         </linearGradient>
         <linearGradient id={`${id}-haze`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f0c27f" stopOpacity="0" />
-          <stop offset="1" stopColor="#f0c27f" stopOpacity=".28" />
+          <stop offset="0" stopColor="#e2aa66" stopOpacity="0" />
+          <stop offset="1" stopColor="#e2aa66" stopOpacity=".22" />
         </linearGradient>
       </defs>
 
       <rect width={W} height={H} fill={`url(#${id}-sky)`} />
+      <g fill="#fff3da">
+        {stars.map((s, i) => (
+          <circle key={i} cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(2)} opacity={s.o.toFixed(2)} />
+        ))}
+      </g>
       <rect width={W} height={H} fill={`url(#${id}-sun)`} />
-      <circle cx={c.sunX} cy={c.sunY} r="13" fill="#fff6e0" />
+
+      {/* slunce jako prstenec zatmění */}
+      <circle cx={c.sunX} cy={c.sunY} r="31" fill={`url(#${id}-corona)`} />
+      <circle cx={c.sunX} cy={c.sunY} r="13.5" fill={`url(#${id}-moon)`} />
+      <circle cx={c.sunX} cy={c.sunY} r="13.5" fill="none" stroke="#fff6e0" strokeWidth="1.6" />
 
       {c.ring && (
-        <g opacity=".95">
-          <circle cx={peakX + 6} cy={topY - 70} r="108" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="9" strokeDasharray="520 160" transform={`rotate(-150 ${peakX + 6} ${topY - 70})`} />
+        <g opacity=".9">
+          <circle cx={peakX + 6} cy={topY - 70} r="108" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="5" strokeDasharray="520 160" transform={`rotate(-150 ${peakX + 6} ${topY - 70})`} />
+          <circle cx={peakX + 6} cy={topY - 70} r="124" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="1" strokeDasharray="300 480" opacity=".6" transform={`rotate(-120 ${peakX + 6} ${topY - 70})`} />
         </g>
       )}
 
-      <path d={far} fill="#8b6345" opacity=".55" />
+      <path d={far} fill="#4a3220" opacity=".7" />
       <rect x="0" y={horizon - 90} width={W} height="90" fill={`url(#${id}-haze)`} />
-      <path d={mid} fill="#3b2a20" opacity=".9" />
+      <path d={mid} fill="#1d140d" opacity=".95" />
 
       {c.water && (
         <>
@@ -168,8 +219,8 @@ export default function Landscape({
               x={c.sunX - 70 + ((i * 37) % 120) - 20}
               y={horizon + 36 + i * 9}
               width={70 - i * 5}
-              height="1.6"
-              rx=".8"
+              height="1.4"
+              rx=".7"
               fill="#ffd894"
               opacity={0.7 - i * 0.06}
             />
@@ -177,7 +228,7 @@ export default function Landscape({
         </>
       )}
 
-      <g fill="#120f0d">
+      <g fill={INK}>
         <path d={near} />
         {scene === "summit" && <Person x={peakX} y={topY} s={1.25} />}
         {scene === "pair" && (
@@ -202,7 +253,7 @@ export default function Landscape({
         )}
         {scene === "path" && (
           <>
-            <path d={`M330,${H} C370,360 390,330 396,${horizon + 6} L404,${horizon + 6} C410,330 430,360 470,${H} Z`} fill="#6b4a30" opacity=".55" />
+            <path d={`M330,${H} C370,360 390,330 396,${horizon + 6} L404,${horizon + 6} C410,330 430,360 470,${H} Z`} fill="#5a3d26" opacity=".5" />
             <Person x={400} y={horizon + 30} s={0.8} />
           </>
         )}

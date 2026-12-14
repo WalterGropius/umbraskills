@@ -41,7 +41,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
         <section className="section">
           <div className="container gdetail">
-            <div>
+            <div data-reveal>
               <p className="gdetail__hook">{g.hook}</p>
               <h2 className="h3">Co se naučíte</h2>
               <ul className="checks">
@@ -64,7 +64,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                 <li><Icon name="doc" size={22} /> po absolvování osvědčení</li>
               </ul>
             </div>
-            <aside className="booking">
+            <aside className="booking glow">
               <p className="price__label">{tier.label}</p>
               <p className="price__num">
                 {tier.price}&nbsp;Kč <span>/ setkání</span>
@@ -86,7 +86,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
           <section className="section section--paper">
             <div className="container">
               <p className="kicker">Ve stejné oblasti</p>
-              <Link href={`/skupiny/${sibling.id}`} className="gcard gcard--wide">
+              <Link href={`/skupiny/${sibling.id}`} className="gcard gcard--wide" data-reveal>
                 <span className="gcard__img">
                   <Landscape scene={sibling.scene} className="art" />
                 </span>

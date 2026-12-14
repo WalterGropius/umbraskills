@@ -22,7 +22,9 @@ export default function Privacy() {
       <main className="section">
         <div className="container container--narrow legal">
           <p className="kicker">Ochrana osobních údajů</p>
-          <h1 className="section-title">Vaše data, vaše bezpečí</h1>
+          <h1 className="section-title">
+            Vaše data, <em>vaše bezpečí</em>
+          </h1>
           {sections.map(([h, t]) => (
             <section key={h}>
               <h2 className="h3">{h}</h2>

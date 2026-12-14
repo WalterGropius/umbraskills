@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Cormorant_Garamond } from "next/font/google";
+import { Manrope, Fraunces } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/content";
+import Motion from "@/components/Motion";
 
 const sans = Manrope({ subsets: ["latin", "latin-ext"], variable: "--font-sans", display: "swap" });
-const serif = Cormorant_Garamond({
+// Fraunces: kontrastní display antikva s čistou českou diakritikou (variabilní, osa opsz
+// sama zjemňuje tahy ve velkých velikostech).
+const serif = Fraunces({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
+  axes: ["opsz"],
   variable: "--font-serif",
   display: "swap",
 });
@@ -30,12 +33,15 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#14110f" };
+export const viewport: Viewport = { themeColor: "#0a0807" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="cs" className={`${sans.variable} ${serif.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Motion />
+      </body>
     </html>
   );
 }
