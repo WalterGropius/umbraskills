@@ -27,6 +27,9 @@ export default function Footer() {
         Skupiny mají edukační, rozvojový a podpůrný charakter a nenahrazují psychoterapii ani
         lékařskou péči. V akutní krizi volejte Linku první psychické pomoci 116 123 nebo 155.
       </div>
+      <p className="footer__mark" aria-hidden="true">
+        umbraskills
+      </p>
     </footer>
   );
 }
