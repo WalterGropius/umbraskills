@@ -216,6 +216,13 @@ html[data-top] .header { background: transparent; -webkit-backdrop-filter: none;
 .header__nav a:hover { color: var(--gold-3); }
 .header__nav a:hover::after { transform: scaleX(1); }
 @media (max-width: 900px) { .header__nav { display: none; } }
+/* nejužší telefony: logo a tlačítko se musí vejít vedle sebe */
+@media (max-width: 380px) {
+  .header__inner { gap: 12px; }
+  .header .logo { gap: 7px; }
+  .header .logo__word { font-size: 1.06rem; }
+  .header .btn--sm { padding-inline: 14px; font-size: 0.8rem; }
+}
 
 .logo { display: inline-flex; align-items: center; gap: 10px; }
 .logo__word { font-weight: 600; font-size: 1.28rem; letter-spacing: -0.02em; color: var(--text); }
@@ -458,9 +465,12 @@ html[data-top] .header { background: transparent; -webkit-backdrop-filter: none;
 .power__list div > span { color: var(--muted); font-size: 0.93rem; }
 @media (max-width: 860px) { .power__grid { grid-template-columns: 1fr; } .power__ornament { left: -40%; } }
 
+/* nezalomitelný nadpis se na nejužších telefonech zmenší, aby se vešel */
+@media (max-width: 360px) { .power__title { font-size: 8.7vw; } }
+
 /* ---------- areas & group cards ---------- */
 .areas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
-.area { overflow: hidden; transition: border-color 0.5s; scroll-margin-top: 96px; }
+.area { overflow: hidden; transition: border-color 0.5s; }
 .area:hover { border-color: rgba(236, 208, 160, 0.18); }
 .area__band { position: relative; height: 176px; overflow: hidden; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
 .area__icon { left: 26px; top: 24px; width: 52px; height: 52px; }
@@ -753,4 +763,9 @@ html[data-top] .header { background: transparent; -webkit-backdrop-filter: none;
   .eclipse__ripple + .eclipse__ripple + .eclipse__ripple { display: none; }
   .breath { display: none; }
   .avatar__orb i { display: none; }
+}
+
+/* ---------- tisk: bloky, ke kterým se nedoscrollovalo, nesmí zůstat skryté ---------- */
+@media print {
+  .reveal { opacity: 1; transform: none; transition: none !important; }
 }

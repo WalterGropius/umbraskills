@@ -5,7 +5,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Landscape from "@/components/Landscape";
 import Icon from "@/components/Icon";
+import { openGraphBase } from "@/lib/metadata";
 import { areas, groups, groupById, groupHref, introCallHref, tiers } from "@/lib/content";
+
+// Skupiny jsou jen ty z content.ts; cokoli jiného je rovnou 404 (jinak by server každou
+// vymyšlenou adresu vykreslil a natrvalo uložil do cache).
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return groups.map((g) => ({ id: g.id }));
@@ -13,7 +18,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const g = groupById((await params).id);
-  return g ? { title: g.title, description: g.hook } : {};
+  if (!g) return {};
+  return {
+    title: g.title,
+    description: g.hook,
+    openGraph: { ...openGraphBase, title: g.title, description: g.hook, url: `/skupiny/${g.id}` },
+  };
 }
 
 export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {

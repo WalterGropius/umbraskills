@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Manrope, Fraunces } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/content";
+import { openGraphBase } from "@/lib/metadata";
 import Motion from "@/components/Motion";
 
 const sans = Manrope({ subsets: ["latin", "latin-ext"], variable: "--font-sans", display: "swap" });
@@ -24,12 +25,10 @@ export const metadata: Metadata = {
   description:
     "Uzavřené online skupiny (1–3 účastníci) pro osobní rozvoj, emoční odolnost a zdravé vztahy. Moderátor-odborník a AI jako další člen podpory. Úvodní hovor 15 minut zdarma.",
   openGraph: {
+    ...openGraphBase,
     title: "umbraskills — Síla skupiny. Podpora AI. Skutečná změna.",
     description: "Malé uzavřené online skupiny s moderátorem a AI jako dalším členem podpory.",
     url: site.url,
-    siteName: "umbraskills",
-    locale: "cs_CZ",
-    type: "website",
   },
 };
 

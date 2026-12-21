@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { site } from "@/lib/content";
+import { openGraphBase } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Ochrana osobních údajů a AI" };
+const title = "Ochrana osobních údajů a AI";
+export const metadata: Metadata = {
+  title,
+  openGraph: { ...openGraphBase, title, url: "/ochrana-osobnich-udaju" },
+};
 
 const sections: [string, string][] = [
   ["Správce", `Správcem osobních údajů je ${site.operator}, provozující projekt umbraskills (${site.domain}). IČO a sídlo: [doplnit]. Kontakt: ${site.email}.`],
