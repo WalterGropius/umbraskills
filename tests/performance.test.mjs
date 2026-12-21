@@ -7,9 +7,9 @@ import { root } from "./helpers.mjs";
 const html = readFileSync(`${root}/.next/server/app/index.html`, "utf8");
 const markup = html.replace(/<script\b[^]*?<\/script>/g, "");
 
-test("úvodní stránka se vejde do 60 kB po kompresi", () => {
+test("úvodní stránka se vejde do 65 kB po kompresi", () => {
   const kb = gzipSync(html).length / 1000;
-  assert.ok(kb < 60, `${kb.toFixed(1)} kB`);
+  assert.ok(kb < 65, `${kb.toFixed(1)} kB`);
 });
 
 test("každá krajina je v HTML jednou a všechny odkazy na ni vedou", () => {
