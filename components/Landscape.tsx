@@ -99,15 +99,52 @@ const cfg: Record<Scene, Cfg> = {
 
 const INK = "#060504";
 
+const spriteId = (scene: Scene) => `krajina-${scene}`;
+
+/**
+ * Definice scén pro stránku, která jich ukazuje víc: každá scéna je v HTML jen jednou a
+ * `<Landscape shared>` se na ni odkazuje přes <use>. Patří na začátek stránky.
+ * (Ne display: none — v některých prohlížečích by pak nefungovaly přechody.)
+ */
+export function LandscapeSprite({ scenes }: { scenes: Scene[] }) {
+  return (
+    <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
+      {[...new Set(scenes)].map((s) => (
+        <g key={s} id={spriteId(s)}>
+          <Scenery scene={s} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export default function Landscape({
   scene,
   className,
   title,
+  shared,
 }: {
   scene: Scene;
   className?: string;
   title?: string;
+  /** Scéna je už na stránce v <LandscapeSprite>. */
+  shared?: boolean;
 }) {
+  return (
+    <svg
+      className={className}
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio="xMidYMid slice"
+      role={title ? "img" : undefined}
+      aria-hidden={title ? undefined : true}
+      aria-label={title}
+    >
+      {shared ? <use href={`#${spriteId(scene)}`} /> : <Scenery scene={scene} />}
+    </svg>
+  );
+}
+
+function Scenery({ scene }: { scene: Scene }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const c = cfg[scene];
   const horizon = c.water ? 262 : 300;
@@ -133,14 +170,7 @@ export default function Landscape({
   }));
 
   return (
-    <svg
-      className={className}
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="xMidYMid slice"
-      role={title ? "img" : undefined}
-      aria-hidden={title ? undefined : true}
-      aria-label={title}
-    >
+    <>
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#050403" />
@@ -261,6 +291,6 @@ export default function Landscape({
       </g>
 
       {scene === "lotus" && <Lotus x={c.sunX} y={horizon + 52} s={1.5} id={id} />}
-    </svg>
+    </>
   );
 }

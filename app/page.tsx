@@ -3,7 +3,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import HeroScene from "@/components/HeroScene";
-import Landscape from "@/components/Landscape";
+import Landscape, { LandscapeSprite } from "@/components/Landscape";
 import Rosette from "@/components/Rosette";
 import Icon from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
@@ -44,6 +44,7 @@ const d = (i: number) => ({ "--d": i }) as CSSProperties;
 export default function Home() {
   return (
     <>
+      <LandscapeSprite scenes={["lake", ...areas.map((a) => a.scene), ...groups.map((g) => g.scene)]} />
       <Header />
       <main>
         {/* ---------------- Hero ---------------- */}
@@ -92,7 +93,7 @@ export default function Home() {
               {areas.map((a, i) => (
                 <a key={a.id} className="want glow" href={`#${a.id}`} data-reveal style={d(i)}>
                   <div className="want__band">
-                    <Landscape scene={a.scene} className="art" />
+                    <Landscape shared scene={a.scene} className="art" />
                     <span className="want__icon">
                       <Icon name={a.icon} size={22} />
                     </span>
@@ -177,7 +178,7 @@ export default function Home() {
               {areas.map((a, i) => (
                 <article key={a.id} id={a.id} className="area glow" data-reveal style={d(i % 2)}>
                   <div className="area__band">
-                    <Landscape scene={a.scene} className="art" />
+                    <Landscape shared scene={a.scene} className="art" />
                     <span className="area__icon">
                       <Icon name={a.icon} size={28} />
                     </span>
@@ -192,7 +193,7 @@ export default function Home() {
                       {groupsInArea(a.id).map((g) => (
                         <Link key={g.id} href={`/skupiny/${g.id}`} className="gcard">
                           <span className="gcard__img">
-                            <Landscape scene={g.scene} className="art" />
+                            <Landscape shared scene={g.scene} className="art" />
                           </span>
                           <span className="gcard__text">
                             <strong>{g.title}</strong>
@@ -462,7 +463,7 @@ export default function Home() {
 
         {/* ---------------- CTA ---------------- */}
         <section id="kontakt" className="cta">
-          <Landscape scene="lake" className="cta__art" />
+          <Landscape shared scene="lake" className="cta__art" />
           <div className="cta__shade" aria-hidden="true" />
           <div className="cta__ornament" aria-hidden="true">
             <Rosette className="spin-slow" n={24} rx={490} ry={180} />
