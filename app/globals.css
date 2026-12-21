@@ -223,6 +223,11 @@ html[data-top] .header { background: transparent; -webkit-backdrop-filter: none;
   .header .logo__word { font-size: 1.06rem; }
   .header .btn--sm { padding-inline: 14px; font-size: 0.8rem; }
 }
+@media (max-width: 340px) {
+  .header__inner { gap: 8px; }
+  .header .logo__word { font-size: 0.98rem; }
+  .header .btn--sm { flex: none; padding-inline: 10px; font-size: 0.76rem; }
+}
 
 .logo { display: inline-flex; align-items: center; gap: 10px; }
 .logo__word { font-weight: 600; font-size: 1.28rem; letter-spacing: -0.02em; color: var(--text); }
