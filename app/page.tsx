@@ -317,7 +317,7 @@ export default function Home() {
                 </ul>
               </div>
               <div className="mock-wrap" data-reveal style={d(1)}>
-                <div className="mock" aria-label="Ukázka shrnutí setkání">
+                <div className="mock" role="figure" aria-label="Ukázka shrnutí setkání">
                   <div className="mock__bar">
                     <span />
                     <span />
