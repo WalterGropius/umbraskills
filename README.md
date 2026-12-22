@@ -4,21 +4,46 @@ Web pro **umbraskills**: malé uzavřené online skupiny (1–3 účastníci) s 
 a AI jako dalším členem podpory. Projekt Míši a Martina (Myslím srdcem).
 Next.js (App Router, TypeScript), plně statický, nasazení na Vercel.
 
+## Spuštění
+
+Potřebujete Node.js 20 nebo novější (vyzkoušeno na 22). Žádné proměnné prostředí ani klíče
+nejsou potřeba. Build si stahuje písma z Google Fonts, takže vyžaduje připojení k internetu;
+hotový web už je servíruje sám.
+
 ```bash
-npm install
-npm run dev      # http://localhost:3000
-npm run build && npm start
+npm ci
+npm run dev                  # vývoj: http://localhost:3000
+npm run build && npm start   # produkční verze
 ```
+
+## Testy
+
+Testy ověřují hotový build ve skutečném Chromiu, proto nejdřív `npm run build`:
+
+```bash
+npx playwright-core install chromium   # jen poprvé
+npm run build && npm test
+```
+
+Vlastní prohlížeč lze zadat proměnnou `CHROMIUM_PATH=/cesta/k/chromium`.
+
+- `tests/bugs.test.mjs`: úzké displeje, kotvy, tisk, náhledy při sdílení, 404
+- `tests/a11y.test.mjs`: kontrast a názvy pro čtečky
+- `tests/performance.test.mjs`: velikost úvodní stránky, krajiny bez duplicit
 
 ## Kde co je
 
-- `lib/content.ts`: **všechny texty, ceny, skupiny a kontakty** (jediné místo k úpravám)
-- `app/page.tsx`: úvodní stránka (oblasti, skupiny, AI podpora, ceník, O nás, FAQ)
+- `lib/content.ts`: **skupiny, ceny skupin, kontakty, kroky, FAQ** a další opakované texty.
+  Při změně ceny upravte `tiers` i odpověď „Kolik to stojí?“ ve `faq` (ceny jsou v ní vypsané)
+- `app/page.tsx`: úvodní stránka (oblasti, skupiny, AI podpora, ceník, O nás, FAQ), včetně
+  nadpisů a úvodních textů sekcí a ceny individuální konzultace
+- `lib/metadata.ts`: společný základ náhledu při sdílení (Open Graph)
 - `app/skupiny/[id]`: detail každé z 8 skupin (generuje se ze `groups`)
 - `app/ochrana-osobnich-udaju`: GDPR včetně zpracování dat AI (pracovní verze)
 - `components/Landscape.tsx`: vlastní vektorové krajiny za soumraku (místo fotobanky);
-  každá skupina má svou scénu (`scene` v `content.ts`). Až budou skutečné fotky,
-  stačí je nahradit `next/image`.
+  scénu skupiny určuje `scene` v `content.ts`. Až budou skutečné fotky,
+  stačí je nahradit `next/image`. Úvodní stránka má každou scénu v HTML jen jednou
+  (`LandscapeSprite`) a karty se na ni odkazují přes `<Landscape shared>`.
 
 ## Vzhled a pohyb
 

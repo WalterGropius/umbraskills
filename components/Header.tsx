@@ -14,7 +14,7 @@ export default function Header() {
   return (
     <header className="header">
       <div className="container header__inner">
-        <Link href="/" className="header__logo" aria-label="umbraskills — úvod">
+        <Link href="/" className="header__logo" aria-label="umbraskills.com — úvod">
           <Logo />
         </Link>
         <nav className="header__nav" aria-label="Hlavní navigace">
